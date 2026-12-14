@@ -1,0 +1,16 @@
+{
+  "name": "cypher-checkout",
+  "version": "0.1.0",
+  "description": "Private, non-custodial crypto checkout: Solana Pay (SOL, USDC) and TON, with no accounts and no buyer data.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "files": ["src"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/server.js"
+  },
+  "keywords": ["solana-pay", "ton", "crypto-payments", "privacy", "checkout", "no-kyc"],
+  "license": "MIT"
+}
