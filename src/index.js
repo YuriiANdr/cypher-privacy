@@ -4,13 +4,15 @@ import { randomBytes } from 'node:crypto';
 import { toUnits, fromUnits } from './amount.js';
 import { SOLANA_ASSETS, newReference, solanaPayUrl, checkSolana } from './solana.js';
 import { newComment, tonTransferUrl, checkTon } from './ton.js';
+import { newMemo, zip321Url, checkZcash } from './zcash.js';
 
 export { toUnits, fromUnits };
 
 const TON_DECIMALS = 9;
+const ZEC_DECIMALS = 8;
 
 /**
- * @param {{chain:'solana'|'ton', asset:'SOL'|'USDC'|'TON', amount:string, recipient:string,
+ * @param {{chain:'solana'|'ton'|'zcash', asset:'SOL'|'USDC'|'TON'|'ZEC', amount:string, recipient:string,
  *          network?:'mainnet'|'devnet'|'testnet', label?:string, message?:string}} p
  * @returns a plain JSON-serialisable order; store it however you like.
  */
@@ -37,12 +39,23 @@ export function createOrder({ chain, asset, amount, recipient, network = 'mainne
       paymentUrl: tonTransferUrl({ recipient, units, comment }) };
   }
 
+  if (chain === 'zcash') {
+    if (asset !== 'ZEC') throw new Error('Only ZEC is supported on chain "zcash"');
+    if (!/^(u|utest|zs|ztestsapling)1/.test(recipient)) throw new Error('Zcash recipient must be a shielded (unified or Sapling) address');
+    const units = toUnits(amount, ZEC_DECIMALS);
+    const memo = newMemo();
+    const normalized = fromUnits(units, ZEC_DECIMALS);
+    return { ...base, amount: normalized, units: units.toString(), memo,
+      paymentUrl: zip321Url({ recipient, amount: normalized, memo, label, message }) };
+  }
+
   throw new Error(`Unsupported chain ${chain}`);
 }
 
-/** @returns {Promise<{status:'pending'|'underpaid'|'paid', tx?:string, received:bigint}>} */
+/** @returns {Promise<{status:'pending'|'confirming'|'underpaid'|'paid', tx?:string, received:bigint}>} */
 export function checkPayment(order, opts = {}) {
   if (order.chain === 'solana') return checkSolana(order, opts);
   if (order.chain === 'ton') return checkTon(order, opts);
+  if (order.chain === 'zcash') return checkZcash(order, opts);
   throw new Error(`Unsupported chain ${order.chain}`);
 }

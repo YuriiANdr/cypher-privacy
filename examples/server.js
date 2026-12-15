@@ -1,6 +1,7 @@
 // Minimal demo shop: pick a coin, get a payment link, the page polls until the chain confirms it.
 // Runs on Solana devnet and TON testnet by default. Usage:
 //   MERCHANT_SOLANA=<devnet address> MERCHANT_TON=<testnet address> node examples/server.js
+// Zcash also needs your Zallet wallet: MERCHANT_ZCASH=<unified address> ZALLET_RPC_URL=http://127.0.0.1:28232 ZALLET_RPC_AUTH=user:pass
 import { createServer } from 'node:http';
 import { createOrder, checkPayment } from '../src/index.js';
 
@@ -8,8 +9,10 @@ const PORT = Number(process.env.PORT || 8030);
 const WALLETS = {
   solana: { recipient: process.env.MERCHANT_SOLANA, network: process.env.SOLANA_NETWORK || 'devnet' },
   ton: { recipient: process.env.MERCHANT_TON, network: process.env.TON_NETWORK || 'testnet' },
+  zcash: { recipient: process.env.MERCHANT_ZCASH, network: process.env.ZCASH_NETWORK || 'testnet' },
 };
-const orders = new Map(); // ponytail: in-memory demo store, a real shop keeps orders in its own database
+const CHECK_OPTIONS = { zcash: { rpcUrl: process.env.ZALLET_RPC_URL, rpcAuth: process.env.ZALLET_RPC_AUTH } };
+const orders = new Map(); // Limitation: in-memory demo store, a real shop keeps orders in its own database
 
 const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cypher-checkout demo</title>
@@ -18,7 +21,7 @@ select,input,button{font:inherit;padding:8px;margin:4px 0;border-radius:6px;bord
 button{background:#d9f779;color:#0f0f0f;border:0;cursor:pointer}code{word-break:break-all;color:#d9f779}a{color:#d9f779}</style>
 <h1>Private checkout demo</h1>
 <p>No account, no email. Pay from any wallet; this page only watches the chain.</p>
-<form id="f"><select name="pair"><option value="solana:SOL">SOL (Solana devnet)</option><option value="solana:USDC">USDC (Solana devnet)</option><option value="ton:TON">TON (testnet)</option></select>
+<form id="f"><select name="pair"><option value="solana:SOL">SOL (Solana devnet)</option><option value="solana:USDC">USDC (Solana devnet)</option><option value="ton:TON">TON (testnet)</option><option value="zcash:ZEC">ZEC shielded (testnet)</option></select>
 <input name="amount" value="0.01" size="8"> <button>Create order</button></form>
 <div id="out"></div>
 <script>
@@ -57,7 +60,7 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && m) {
       const order = orders.get(m[1]);
       if (!order) return json(res, 404, { error: 'Unknown order' });
-      const r = await checkPayment(order);
+      const r = await checkPayment(order, CHECK_OPTIONS[order.chain]);
       return json(res, 200, { status: r.status, tx: r.tx, received: r.received.toString() });
     }
     json(res, 404, { error: 'Not found' });

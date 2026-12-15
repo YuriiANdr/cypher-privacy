@@ -29,7 +29,7 @@ export async function checkTon(order, { apiUrl, apiKey, fetch: fetchFn = globalT
   if (!res.ok) throw new Error(`toncenter: HTTP ${res.status}`);
   const body = await res.json();
   if (!body.ok) throw new Error(`toncenter: ${body.error}`);
-  // ponytail: scans the latest 50 transactions only; page with lt/hash if the wallet is busier than that between checks.
+  // Limitation: scans the latest 50 transactions only; page with lt/hash if the wallet is busier than that between checks.
   let best = { status: 'pending', received: 0n };
   for (const tx of body.result) {
     const received = receivedInTonTx(tx, order);

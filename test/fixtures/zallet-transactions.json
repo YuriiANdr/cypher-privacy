@@ -1,0 +1,15 @@
+{
+  "_note": "Shape of a Zallet z_listtransactions result (zallet-core/src/components/json_rpc/methods/list_transactions.rs). Values are illustrative, not a real chain transaction.",
+  "result": [
+    {
+      "account_uuid": "6a0e0f3e-0000-4000-8000-000000000001", "mined_height": 3500100, "txid": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "expiry_height": 3500140, "account_balance_delta": 150000000, "fee_paid": null,
+      "sent_note_count": 0, "received_note_count": 2, "block_time": 1797270000,
+      "block_datetime": "2026-12-15T10:00:00Z", "expired_unmined": false,
+      "outputs": [
+        { "pool": "orchard", "output_index": 0, "from_account": null, "to_account": "6a0e0f3e-0000-4000-8000-000000000001", "to_address": null, "value": 150000000, "is_change": false, "memo": "cypher:0011223344556677" },
+        { "pool": "orchard", "output_index": 1, "from_account": null, "to_account": "6a0e0f3e-0000-4000-8000-000000000001", "to_address": null, "value": 5000, "is_change": false, "memo": null }
+      ]
+    }
+  ]
+}
